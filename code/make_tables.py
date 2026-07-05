@@ -1,8 +1,10 @@
 """Generate LaTeX tables + numeric macros from results.json."""
 import json, os, numpy as np
 
-R = json.load(open("results.json"))
-OUT = "/app/paper"; os.makedirs(OUT, exist_ok=True)
+DIR = os.path.dirname(os.path.abspath(__file__))
+R = json.load(open(os.path.join(DIR, "results.json")))
+OUT = os.path.join(DIR, "../tables")
+os.makedirs(OUT, exist_ok=True)
 S = R["summary"]
 TOPOS = R["config"]["topos"]; LAMS = R["config"]["lambdas"]
 NR = R["config"]["n_runs"]

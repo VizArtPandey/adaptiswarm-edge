@@ -1,0 +1,22 @@
+# LaTeX compilation files
+*.aux
+*.log
+*.out
+*.toc
+*.synctex.gz
+*.pdf
+*.tex
+
+# Python byte cache
+__pycache__/
+*.pyc
+
+# Local system files
+.DS_Store
+
+# Temporary work files
+Paper - Old Work Files/
+paper_v1.pdf
+patch.py
+tectonic
+tectonic-0.14.1-aarch64-apple-darwin.tar.gz
