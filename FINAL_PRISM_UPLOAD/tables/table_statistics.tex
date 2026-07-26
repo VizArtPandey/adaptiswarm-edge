@@ -1,0 +1,16 @@
+\begin{table*}[t]
+\centering
+\caption{Latency tests at $\lambda=200$ over 30 matched runs. Holm-adjusted $p$-values and rank-biserial correlations compare AdaptiSwarm with PSO and WOA; a negative correlation favors AdaptiSwarm.}
+\label{tab:statistics}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}cccccccc}
+\toprule
+Nodes & $\chi_F^2$ & $p_F$ & Mean rank & $p_{\mathrm{PSO}}$ & $r_{\mathrm{PSO}}$ & $p_{\mathrm{WOA}}$ & $r_{\mathrm{WOA}}$ \\
+\midrule
+10 & 102.86 & $1.32{\times}10^{-20}$ & 2.30 & 0.698 & $-0.200$ & 0.007 & $-0.617$ \\
+25 & 129.31 & $3.33{\times}10^{-26}$ & 1.63 & 0.855 & $-0.041$ & $<0.001$ & $-0.759$ \\
+50 & 122.76 & $8.16{\times}10^{-25}$ & 1.43 & 0.171 & $-0.290$ & $<0.001$ & $-0.948$ \\
+\bottomrule
+\end{tabular*}
+\end{table*}

@@ -1,0 +1,92 @@
+\begin{thebibliography}{99}
+\setlength{\itemsep}{2.5pt}
+\bibitem{dorigo1996ant}
+M. Dorigo, V. Maniezzo, and A. Colorni, ``Ant system: Optimization by a colony of cooperating agents,'' \emph{IEEE Transactions on Systems, Man, and Cybernetics, Part B}, vol. 26, no. 1, pp. 29--41, 1996, doi: 10.1109/3477.484436.
+
+\bibitem{dorigo1997aco}
+M. Dorigo and L. M. Gambardella, ``Ant colony system: A cooperative learning approach to the traveling salesman problem,'' \emph{IEEE Transactions on Evolutionary Computation}, vol. 1, no. 1, pp. 53--66, 1997, doi: 10.1109/4235.585892.
+
+\bibitem{kennedy1995pso}
+J. Kennedy and R. Eberhart, ``Particle swarm optimization,'' in \emph{Proc. IEEE Int. Conf. Neural Networks}, vol. 4, 1995, pp. 1942--1948, doi: 10.1109/ICNN.1995.488968.
+
+\bibitem{shi1998modified}
+Y. Shi and R. Eberhart, ``A modified particle swarm optimizer,'' in \emph{Proc. IEEE Int. Conf. Evolutionary Computation}, 1998, pp. 69--73, doi: 10.1109/ICEC.1998.699146.
+
+\bibitem{mao2017survey}
+Y. Mao, C. You, J. Zhang, K. Huang, and K. B. Letaief, ``A survey on mobile edge computing: The communication perspective,'' \emph{IEEE Communications Surveys \& Tutorials}, vol. 19, no. 4, pp. 2322--2358, 2017, doi: 10.1109/COMST.2017.2745201.
+
+\bibitem{satyanarayanan2017emergence}
+M. Satyanarayanan, ``The emergence of edge computing,'' \emph{Computer}, vol. 50, no. 1, pp. 30--39, 2017, doi: 10.1109/MC.2017.9.
+
+\bibitem{hussein2020efficient}
+M. K. Hussein and M. H. Mousa, ``Efficient task offloading for IoT-based applications in fog computing using ant colony optimization,'' \emph{IEEE Access}, vol. 8, pp. 37191--37201, 2020, doi: 10.1109/ACCESS.2020.2975741.
+
+\bibitem{you2021efficient}
+Q. You and B. Tang, ``Efficient task offloading using particle swarm optimization algorithm in edge computing for industrial internet of things,'' \emph{Journal of Cloud Computing}, vol. 10, art. 41, 2021, doi: 10.1186/s13677-021-00256-4.
+
+\bibitem{dong2022qpso}
+S. Dong, Y. Xia, and J. Kamruzzaman, ``Quantum particle swarm optimization for task offloading in mobile edge computing,'' \emph{IEEE Transactions on Industrial Informatics}, vol. 19, no. 8, pp. 9113--9122, 2023, doi: 10.1109/TII.2022.3225313.
+
+\bibitem{gao2022levy}
+T. Gao, Q. Tang, J. Li, Y. Zhang, Y. Li, and J. Zhang, ``A particle swarm optimization with L\'evy flight for service caching and task offloading in edge-cloud computing,'' \emph{IEEE Access}, vol. 10, pp. 76636--76647, 2022, doi: 10.1109/ACCESS.2022.3192846.
+
+\bibitem{wei2020iaco}
+X. Wei, ``Task scheduling optimization strategy using improved ant colony optimization algorithm in cloud computing,'' \emph{Journal of Ambient Intelligence and Humanized Computing}, 2020, doi: 10.1007/s12652-020-02614-7.
+
+\bibitem{wang2023resource}
+Y. Wang, J. Liu, Y. Tong, Q. Yang, Y. Liu, and H. Mou, ``Resource scheduling in mobile edge computing using improved ant colony algorithm for space information network,'' \emph{International Journal of Satellite Communications and Networking}, vol. 41, no. 4, pp. 331--356, 2023, doi: 10.1002/sat.1467.
+
+\bibitem{kishor2022smart}
+A. Kishor and C. Chakarbarty, ``Task offloading in fog computing for using smart ant colony optimization,'' \emph{Wireless Personal Communications}, vol. 127, no. 2, pp. 1683--1704, 2022, doi: 10.1007/s11277-021-08714-7.
+
+\bibitem{pirozmand2023improved}
+P. Pirozmand, H. Jalalinejad, A. A. R. Hosseinabadi, S. Mirkamali, and Y. Li, ``An improved particle swarm optimization algorithm for task scheduling in cloud computing,'' \emph{Journal of Ambient Intelligence and Humanized Computing}, vol. 14, no. 4, pp. 4313--4327, 2023, doi: 10.1007/s12652-023-04541-9.
+
+\bibitem{sharma2022qos}
+N. Sharma, Sonal, and P. Garg, ``Ant colony based optimization model for QoS-based task scheduling in cloud computing environment,'' \emph{Measurement: Sensors}, vol. 24, p. 100531, 2022, doi: 10.1016/j.measen.2022.100531.
+
+\bibitem{shi2016edge}
+W. Shi, J. Cao, Q. Zhang, Y. Li, and L. Xu, ``Edge computing: Vision and challenges,'' \emph{IEEE Internet of Things Journal}, vol. 3, no. 5, pp. 637--646, Oct. 2016, doi: 10.1109/JIOT.2016.2579198.
+
+\bibitem{chen2024distributed}
+Z.-J. Wang, Z.-H. Zhan, W.-J. Yu, Y. Lin, J. Zhang, T.-L. Gu, and J. Zhang, ``Dynamic group learning distributed particle swarm optimization for large-scale optimization and its application in cloud workflow scheduling,'' \emph{IEEE Transactions on Cybernetics}, vol. 50, no. 6, pp. 2715--2729, Jun. 2020, doi: 10.1109/TCYB.2019.2933499.
+
+\bibitem{desouza2023survey}
+E. H. Houssein, A. G. Gad, Y. M. Wazery, and P. N. Suganthan, ``Task scheduling in cloud computing based on meta-heuristics: Review, taxonomy, open challenges, and future trends,'' \emph{Swarm and Evolutionary Computation}, vol. 62, p. 100841, Apr. 2021, doi: 10.1016/j.swevo.2021.100841.
+
+\bibitem{hosseinioun2020energy}
+P. Hosseinioun, M. Kheirabadi, S. R. K. Tabbakh, and R. Ghaemi, ``A new energy-aware tasks scheduling approach in fog computing using hybrid meta-heuristic algorithm,'' \emph{Journal of Parallel and Distributed Computing}, vol. 143, pp. 88--96, Sep. 2020, doi: 10.1016/j.jpdc.2020.04.008.
+
+\bibitem{alshuwaili2017energy}
+A. Al-Shuwaili and O. Simeone, ``Energy-efficient resource allocation for mobile edge computing-based augmented reality applications,'' \emph{IEEE Wireless Communications Letters}, vol. 6, no. 3, pp. 398--401, Jun. 2017, doi: 10.1109/LWC.2017.2696539.
+
+\bibitem{xu2023hybrid}
+M. S. Sanaj et al., ``Energy-efficient task scheduling in cloud computing with EcoTaskOpt: A hybrid ant colony and particle swarm optimization approach,'' \emph{International Journal of Computational Intelligence Systems}, vol. 19, art. 64, 2026, doi: 10.1007/s44196-025-01095-w.
+
+\bibitem{zhang2022improved}
+X. Zhang, ``A fine-grained task scheduling mechanism for digital economy services based on intelligent edge and cloud computing,'' \emph{Journal of Cloud Computing}, vol. 12, art. 30, 2023, doi: 10.1186/s13677-023-00402-0.
+
+\bibitem{wei2023joint}
+J. Zhang, B. Gong, M. Waqas, S. Tu, and Z. Han, ``A hybrid many-objective optimization algorithm for task offloading and resource allocation in multi-server mobile edge computing networks,'' \emph{IEEE Transactions on Services Computing}, vol. 16, no. 5, pp. 3101--3114, 2023, doi: 10.1109/TSC.2023.3268990.
+
+\bibitem{luan2022swarm}
+R. M. Singh, L. K. Awasthi, and G. Sikka, ``Towards metaheuristic scheduling techniques in cloud and fog: An extensive taxonomic review,'' \emph{ACM Computing Surveys}, vol. 55, no. 3, art. 50, pp. 1--43, 2023, doi: 10.1145/3494520.
+
+\bibitem{yang2021multi}
+W. Chen, D. Wang, and K. Li, ``Multi-user multi-task computation offloading in green mobile edge cloud computing,'' \emph{IEEE Transactions on Services Computing}, vol. 12, no. 5, pp. 726--738, 2019, doi: 10.1109/TSC.2018.2826544.
+
+\bibitem{barbarossa2014computation}
+S. Barbarossa, S. Sardellitti, and P. Di Lorenzo, ``Communicating while computing: Distributed mobile cloud computing over 5G heterogeneous networks,'' \emph{IEEE Signal Processing Magazine}, vol. 31, no. 6, pp. 45--55, Nov. 2014, doi: 10.1109/MSP.2014.2334709.
+
+\bibitem{chen2016efficient}
+X. Chen, L. Jiao, W. Li, and X. Fu, ``Efficient multi-user computation offloading for mobile-edge cloud computing,'' \emph{IEEE/ACM Transactions on Networking}, vol. 24, no. 5, pp. 2795--2808, Oct. 2016, doi: 10.1109/TNET.2015.2487344.
+
+\bibitem{jia2017optimal}
+M. Jia, J. Cao, and W. Liang, ``Optimal cloudlet placement and user to cloudlet allocation in wireless metropolitan area networks,'' \emph{IEEE Transactions on Cloud Computing}, vol. 5, no. 4, pp. 725--737, Oct. 2017, doi: 10.1109/TCC.2015.2449834.
+
+\bibitem{dinh2017offloading}
+T. Q. Dinh, J. Tang, Q. D. La, and T. Q. S. Quek, ``Offloading in mobile edge computing: Task allocation and computational frequency scaling,'' \emph{IEEE Transactions on Communications}, vol. 65, no. 8, pp. 3571--3584, Aug. 2017, doi: 10.1109/TCOMM.2017.2699660.
+
+\bibitem{yu2020joint}
+Y. Yu, J. Zhang, and K. B. Letaief, ``Joint subcarrier and CPU time allocation for mobile edge computing,'' in \emph{Proc. IEEE Global Communications Conference}, 2016, pp. 1--6, doi: 10.1109/GLOCOM.2016.7841937.
+\end{thebibliography}

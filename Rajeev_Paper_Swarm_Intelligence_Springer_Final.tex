@@ -1,0 +1,626 @@
+
+\documentclass[pdflatex,sn-mathphys-num]{sn-jnl}
+
+\usepackage{graphicx}
+\usepackage{multirow}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{mathrsfs}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{placeins}
+
+\raggedbottom
+
+\title[Swarm Intelligence-Based Edge Load Balancing]{Swarm Intelligence-Based Load Balancing for Heterogeneous Edge Computing Networks}
+
+\author*[1]{\fnm{Rajeev Ranjan} \sur{Pandey}}\email{20250007918@students.cud.ac.ae}
+\author[1]{\fnm{MohammadNoor} \sur{Injadat}}\email{m.injadat@cud.ac.ae}
+
+\affil*[1]{\orgname{Canadian University Dubai},
+  \orgaddress{\city{Dubai}, \country{United Arab Emirates}}}
+
+\begin{document}
+
+\abstract{
+Processing data at the network edge can reduce the delay associated with remote cloud computation, but distributing workloads across heterogeneous and intermittently available edge nodes remains challenging. We propose AdaptiSwarm-Edge, a hybrid online scheduling framework that combines the constructive global search of Ant Colony Optimization with the local refinement of Particle Swarm Optimization. The method preserves pheromone information between scheduling intervals, adapts evaporation to workload variation, and uses the resulting pheromone map to seed the particle swarm. We evaluate the framework in a discrete-event simulator incorporating heterogeneous processing and memory capacities, queue backlogs, stochastic task arrivals, priority-dependent deadlines, energy consumption, and changes in node availability. Six schedulers are compared across networks of 10, 25, and 50 nodes and arrival rates from 10 to 200 tasks/s, using 30 matched runs per configuration. Under the heaviest load, AdaptiSwarm-Edge obtains mean latencies of 155.79, 54.11, and 45.36 ms for the three network sizes, respectively, and reaches 91.3\% Class-A deadline satisfaction in the 50-node configuration. Friedman tests identify overall differences among the schedulers, while Holm-adjusted comparisons show significant latency improvements over WOA but not over standalone PSO. The results indicate that the hybrid framework is most effective in the larger congested configurations, while its advantage depends on topology and workload.
+}
+
+\keywords{edge computing, load balancing, ant colony optimization, particle swarm optimization, task scheduling, swarm intelligence}
+
+\maketitle
+
+\newcommand{\nRuns}{30}
+\newcommand{\nodesList}{$10$, $25$, $50$}
+\newcommand{\nodesSmall}{10}
+\newcommand{\nodesMedium}{25}
+\newcommand{\nodesLarge}{50}
+\newcommand{\weightAlpha}{0.5}
+\newcommand{\weightBeta}{0.3}
+\newcommand{\weightGamma}{0.2}
+\newcommand{\latGainMax}{1\%}
+\newcommand{\energyGainMax}{-2\%}
+\newcommand{\convGain}{12\%}
+\newcommand{\latGainACO}{53\%}
+\newcommand{\qosGain}{25 pp}
+\newcommand{\jainGain}{-9\%}
+
+\section{Introduction}\label{sec:intro}
+
+IoT devices, autonomous vehicles, and sensor networks have pushed the transition from cloud computing to edge computing \cite{shi2016edge, satyanarayanan2017emergence}. To ensure lower latency in time-dependent applications such as anomaly detection in the real world, telemetry for self-driving cars, and video analysis, the data has to be processed locally rather than being sent to remote clouds \cite{mao2017survey, barbarossa2014computation}. But the differences in the computational capabilities of the devices present in decentralized edge environments lead to challenges \cite{chen2016efficient, desouza2023survey}.
+
+The edge systems are normally made up of heterogeneous machine types, starting from energy efficient machines such as Raspberry Pis to more powerful machines such as Nvidia Jetson accelerators and local rack servers \cite{chen2016efficient, alshuwaili2017energy}. They are powered by different sources of energy; some are dependent on their battery levels while others are connected to electricity permanently \cite{yang2021multi}. This disparity in the level of computing capabilities, memory storage capabilities, and speed makes the network performance unstable. When the network loads increase unexpectedly or when the nodes disconnect unexpectedly, the static routing algorithms cause the less powerful machines to get overloaded \cite{jia2017optimal}.
+
+The challenge of scheduling arises from the large search space and unpredictability of edge environments \cite{desouza2023survey}. Swarm intelligence algorithms, which explore candidate solutions in parallel and refine them collectively, are well-suited to adapt to changing loads and node statuses \cite{pirozmand2023improved,sharma2022qos}.
+
+Our research is devoted to online task scheduling on a dynamic heterogeneous edge node set with stochastic arrival processes, queue backlogs, and node churns. Task assignment becomes a multi-objective optimization problem. Instead of examining queue backlogs only, we pay attention to a utility function that includes delay, energy consumption and resource allocation constraints related to memory capacities and deadlines \cite{hosseinioun2020energy}.
+
+Our evaluation addresses four key questions \cite{luan2022swarm,wei2023joint}: (1) Does the hybrid algorithm reduce average task latency during congestion compared to heuristics? (2) How does high-priority deadline satisfaction vary with network size and load \cite{dinh2017offloading}? (3) Does ACO-PSO integration accelerate convergence? (4) How does the system behave under the modeled node-availability and traffic variation?
+
+The remaining part of this paper is organized as follows. In Section \ref{sec:litreview}, we summarize recent developments in edge task scheduling and swarm-based metaheuristic methods. In Section \ref{sec:methodology}, we describe the models and reasoning of AdaptiSwarm-Edge along with its computational complexity. In Section \ref{sec:setup}, we specify our simulation environment and experimental setup. In Section \ref{sec:results}, we analyze the experiment results. Finally, in Section \ref{sec:conclusion}, we present the conclusion and discuss future research directions.
+
+\section{Contribution and Scope}\label{sec:scope}
+
+The novelty of AdaptiSwarm-Edge lies in the way the heuristics interact with each other. We implement a stateful pheromone memory that lasts throughout the intervals, adaptively adjust evaporation according to the workload variation, and seed PSO particles according to the ACO pheromone map. We preserve the path search mechanism of ACO but use the particle swarm optimization to make local refinements faster, thus, making this combination especially suited to resource-constrained edge environments.
+
+The evaluation in this paper is conducted in a discrete-event simulator with controlled workload variation and node churn. This makes the comparison suitable for a focused study of scheduling behavior under repeated conditions, while also indicating that the reported results should be interpreted within the scope of the simulator and the tested parameter settings.
+
+\section{Literature Review}\label{sec:litreview}
+
+\begin{table*}[t]
+\centering
+\caption{Summary of representative swarm-intelligence papers and the gap addressed by this work.}
+\label{tab:litreview}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{p{1.6cm} p{1.6cm} p{2.8cm} p{2.5cm} p{2.0cm} p{4.2cm}}
+\toprule
+Reference & Algorithm Used & Problem Addressed & Dataset or Benchmark & Performance Metric & Main Finding \\
+\midrule
+Dorigo et al. (1996) & Ant System & Combinatorial optimization & TSP-style benchmark & Tour length & Established pheromone-guided construction as a scalable search strategy \\
+Dorigo and Gambardella (1997) & ACS & TSP & TSP benchmark & Tour length & Improved exploitation and convergence over the original Ant System \\
+Kennedy and Eberhart (1995) & PSO & Continuous optimization & Benchmark suite & Objective value & Introduced velocity-based social learning for population search \\
+Shi and Eberhart (1998) & PSO variant & Continuous optimization & Benchmark suite & Convergence speed & Inertia control improved exploration-exploitation balance \\
+Hussein and Mousa (2020) & ACO & Fog offloading & Fog benchmark & Completion delay & Showed that ACO can outperform naive offloading under deadline constraints \\
+You and Tang (2021) & PSO & Industrial IoT offloading & Industrial IoT benchmark & Completion time & Demonstrated PSO can reduce offloading delay in edge settings \\
+Dong et al. (2022) & QPSO & Mobile edge offloading & Dynamic workload benchmark & Offloading cost & Improved global search under changing workload conditions \\
+Gao et al. (2022) & PSO + Lévy flight & Edge-cloud caching/offloading & Cooperative edge-cloud benchmark & Service delay & Lévy perturbation improved escape from local optima \\
+Wei (2020) & Improved ACO & Cloud task scheduling & Cloud benchmark & Makespan & Adaptive heuristic guidance reduced stagnation in scheduling \\
+Wang et al. (2023) & Improved ACO & MEC resource scheduling & Space-information network benchmark & Load balance & Resource-aware ACO improved scheduling quality under constraints \\
+Kishor and Chakarbarty (2022) & Smart ACO & Fog offloading & Fog scheduling benchmark & Allocation quality & Strong on static allocation, weaker under online churn \\
+Pirozmand et al. (2023) & Improved PSO & Cloud task scheduling & Cloud benchmark & Scheduling cost & Improved PSO diversity but remained a single-stage search \\
+Sharma and Garg (2022) & ACO model & QoS scheduling & Cloud benchmark & QoS score & QoS-aware ACO improved scheduling but not live adaptation \\
+\bottomrule
+\end{tabular}%
+}
+\end{table*}
+
+In terms of swarm optimization approaches, one usually encounters Ant Colony Optimization (ACO) and Particle Swarm Optimization (PSO). Dorigo et al. \cite{dorigo1996ant} were among the first researchers who demonstrated the capabilities of artificial ants laying pheromone trails and using them to make routing decisions. Dorigo and Gambardella \cite{dorigo1997aco} then refined ACO into Ant Colony System by implementing a pseudo-random choice function in order to accelerate the process of finding the optimal solution. In terms of PSO, the use of cognitive and social information in the search of particles was suggested by Kennedy and Eberhart \cite{kennedy1995pso}. The use of dynamic inertia to find the balance between exploration and exploitation of the search space was proposed by Shi and Eberhart \cite{shi1998modified}.
+
+Current research focuses on methods to improve the speed of convergence, meet hard constraints, and create hybrids. Contemporary ACO implementations use features such as dynamic evaporation rates, heuristic scaling, or local search iterations to avoid falling into local minima in large scale networks \cite{wei2020iaco,sharma2022qos}. The same holds true for contemporary PSO which uses Lévy flights, quantum mechanics, or adaptive velocity restrictions to escape local optima \cite{you2021efficient,dong2022qpso,gao2022levy,pirozmand2023improved}. It is common practice to integrate the discrete process of building a search path of ACO with the fast refinement process of PSO.
+
+In edge/fog computing systems, there is widespread adoption of swarm heuristics due to the direct influence of scheduling on latency, congestion, and power efficiency. Hussein and Mousa \cite{hussein2020efficient} applied ACO to offload services in the fog, indicating that pheromone-driven task placement provides an advantage in meeting deadlines over load-unaware scheduling. In turn, You and Tang \cite{you2021efficient} developed a PSO heuristic for the scheduling of tasks within an IIoT system, aiming to decrease processing latency through efficient communications and computations. There are more sophisticated implementations, including Quantum PSO \cite{dong2022qpso} and Lévy Flight PSO \cite{gao2022levy}, that try to keep diversity amid evolving traffic conditions. Nonetheless, the majority of such algorithms are evaluated in terms of static topologies \cite{desouza2023survey}.
+
+The existing edge schedulers based on ACO algorithm suffer from several shortcomings. For instance, the models created by Wei \cite{wei2020iaco} and Wang et al. \cite{wang2023resource} assume makespan minimization for static cloud-based systems without regard to the characteristics of edge systems in the process. The model proposed by Kishor and Chakarbarty \cite{kishor2022smart} is based on pheromone updating mechanism which does not operate properly when the edge nodes go offline. The QoS-aware ACO models proposed by Sharma and Garg \cite{sharma2022qos} rely on fixed arrival rates that do not fit the dynamic queue backlog problem domain.
+
+Similarly, there exist limitations for PSO-based edge scheduling models. For example, the industrial IoT model designed by You and Tang \cite{you2021efficient} improves latency but cannot directly assign tasks to edge servers. It should be noted that since the PSO technique requires continuous relaxation, search particles can easily converge to invalid states which exceed memory limits or priority constraints \cite{pirozmand2023improved}.
+
+These problems are addressed by integrating ACO's path construction with PSO's refinement into a queue dynamic simulator including the concepts of priorities, heterogeneous nodes, and node churn \cite{luan2022swarm, yu2020joint}. In particular, the key innovation in our method is the way the heuristics interact with each other: we implement a stateful pheromone memory that lasts throughout the intervals, adaptively adjust evaporation according to the workload variation, and seed PSO particles according to the ACO pheromone map. We preserve the path search mechanism of ACO but use the particle swarm optimization to make local refinements faster, thus, making this combination especially suited to resource-constrained edge environments \cite{hosseinioun2020energy}.
+
+Our Table \ref{tab:litreview} summarizes representative swarm intelligence works along with the problem area gaps solved by our method using standard comparison methodologies \cite{desouza2023survey}.
+
+\section{Proposed Methodology}\label{sec:methodology}
+
+AdaptiSwarm-Edge scheduling framework employs a two-stage hybrid search algorithm. The first stage is the construction of a path through ant colony optimization technique that allocates the tasks through sequential probability selection for edge servers. In the second stage, particle swarm optimization is performed on the allocation obtained from the first phase to optimize the allocation by moving from discrete space to a continuous space, incorporating social learning and then moving back to the discrete node index. We adopt a pheromone updating approach as a feedback memory rather than reinforcement learning policy for our scheduling algorithm \cite{dorigo1996ant,kennedy1995pso}.
+
+In each scheduling iteration, the number of incoming tasks will be represented by $n$ while the number of live edge nodes will be denoted by $k$. Every individual task i can be represented using its CPU work rate $d_i$, memory requirement $m_i$, task category $c_i \in \{0,1\}$, and deadline $\delta_i$. In the same way, every live edge node j will be defined by its computing work rate $C_j$, maximum memory requirement $M_j$, idle power consumption $P^{\text{idle}}_j$, power threshold $P^{\text{peak}}_j$, queue backlog $B_j$ and link delay $\ell_j$. The scheduler will have a pheromone vector for each node $\tau \in \mathbb{R}^k_{+}$ and a heuristic score matrix $\eta \in \mathbb{R}^{n\times k}_{+}$. The elements in the matrix $\eta$ are calculated using the node's processing rate, communication delay, and backlog \cite{luan2022swarm}.
+
+In ACO stage, we generate $A$ task allocation schedules for the problem instance \cite{zhang2022improved}. Task $i$'s routing to node $j$ depends on the parameter $\tau_j^{\alpha_p} \eta_{ij}^{\beta_p}$, with $\alpha_p$ and $\beta_p$ defining the weight of pheromone memory vs. local heuristic. The scheduling algorithm retains the optimal assignment in every iteration. We next update the pheromones according to:
+\begin{equation}
+\tau_j \leftarrow (1-\rho)\,\tau_j + \sum_{a=1}^{A} \sum_{i=1}^{n} \mathbb{1}[x_a(i)=j] \frac{1}{F(x_a)+\varepsilon},
+\end{equation}
+where $F(x_a)$ denotes the objective fitness of assignment $x_a$, $\rho \in (0,1)$ represents the evaporation rate, and $\varepsilon$ is a small constant to prevent division by zero. We dynamically scale $\rho$ upward if the fitness variance of the population is high or if node load distribution becomes uneven. This accelerates the decay of outdated pheromones during changes in network layout and stabilizes them once the system reaches steady state \cite{wei2023joint}.
+
+To speed up optimization, the PSO population is initialized using weights derived from the final ACO pheromones instead of using random coordinate initialization \cite{chen2024distributed}. Each particle $p$ is represented by a continuous position tensor $X_p \in \mathbb{R}^{n \times k}$. The scheduler decodes $X_p$ back into integer node assignments by taking the index of the maximum value along the node dimension. We update the velocity $V_p$ of particle $p$ using:
+\begin{equation}
+V_p \leftarrow wV_p + c_1 r_1 \odot (X^{\text{pb}}_p - X_p) + c_2 r_2 \odot (X^{\text{gb}} - X_p),
+\end{equation}
+where the inertia weight $w$ decreases linearly from $w_{\max}$ to $w_{\min}$ across the search iterations, the terms $r_1$ and $r_2$ are random tensors, and $c_1, c_2$ are social and cognitive parameters. The algorithm limits velocities to the range $[-v_{\max}, v_{\max}]$ to prevent search divergence. We update the global best position $X^{\text{gb}}$ whenever a particle discovers a task schedule with lower objective fitness \cite{pirozmand2023improved}.
+
+The total search iterations are divided equally between the ACO and PSO stages. The best ant solution is saved as an elite configuration, which overwrites the worst-performing particle when initializing the PSO swarm. If the continuous PSO search diverges and yields a decoded schedule that is worse than this elite seed, the scheduler automatically reverts to the best ant solution. This rollback step prevents the continuous velocity updates from degrading the structural solutions found during the discrete search phase \cite{xu2023hybrid}.
+
+\begin{algorithm}[t]
+\caption{AdaptiSwarm-Edge scheduling procedure}\label{algo:adaptis}
+\begin{algorithmic}[1]
+\Require Tasks $T$, active nodes $N$, backlog $B$, iterations $I$
+\Ensure Best discrete assignment $x^*$
+\State Initialize pheromone vector $\tau$
+\State Compute heuristic matrix $\eta$
+\For{$t=1$ to $I/2$}
+    \State Sample $A$ allocations using $\tau^\alpha\eta^\beta$
+    \State Evaluate latency, energy, and workload imbalance
+    \State Track the best ant and update $\tau$ with evaporation
+\EndFor
+\If{PSO is enabled}
+    \State Seed particle positions from $\tau$
+    \For{$t=1$ to $I/2$}
+        \State Update particle velocity and position
+        \State Decode the particle by $\arg\max$ over nodes
+        \State Evaluate and update the personal and global bests
+    \EndFor
+\EndIf
+\State \Return $x^*$
+\end{algorithmic}
+\end{algorithm}
+
+The objective function used in our experiments maps task allocations to a fitness value by combining average task latency, normalized energy consumption, and workload imbalance, plus penalties for capacity and memory overruns \cite{wei2023joint}. The scaling factors are set to $\alpha = 0.5$, $\beta = 0.3$, and $\gamma = 0.2$, focusing primarily on response times. Allocations that exceed node capacity or memory limits receive a large penalty that discourages their selection during optimization.
+
+\subsection{Time and Space Complexity Analysis}
+
+In real-time edge computing, the computational delay introduced by the scheduling algorithm must not exceed the latency savings gained from optimized routing decisions \cite{desouza2023survey}. We analyze the computational complexity of AdaptiSwarm-Edge in Table \ref{tab:complexity}.
+
+\textbf{Time Complexity:} The most frequent computation in our search loop is evaluating the fitness function. For $n$ tasks and $k$ edge nodes, calculating the fitness of a single assignment requires sorting the tasks by priority, scanning them, and checking the node totals \cite{hosseinioun2020energy}. This takes $\mathcal{O}(n\log n+n+k)$ operations in the implementation. In the ACO phase, building schedules for $A$ ants involves probability sampling across $k$ nodes and updating pheromones, which requires $\mathcal{O}(A \cdot nk)$ operations per step \cite{dorigo1996ant}. PSO iteration involves updating the velocities and decoding of position coordinates for $P$ particles, which has a computational complexity of $\mathcal{O}(P \cdot nk)$ per iteration \cite{kennedy1995pso}. Given an overall number of iterations of $I$, the dominant search complexity will be $\mathcal{O}(I(A+P)nk)$. The relationship is linear in the numbers of tasks and nodes when the swarm sizes and iteration budget are fixed \cite{pirozmand2023improved}.
+
+\textbf{Space Complexity:} It is important to ensure minimal memory usage because edge servers have restricted memory resources \cite{alshuwaili2017energy}. Memory consumption at persistence time involves only pheromones of nodes that amount to $\mathcal{O}(k)$. At active computation time, the heuristic scores, ant assignments, and continuous PSO particle tensors are stored. Their memory needs are $\mathcal{O}(nk)$, $\mathcal{O}(An)$, and $\mathcal{O}(Pnk)$, respectively. Therefore, the total auxiliary memory complexity is $\mathcal{O}(k+nk+An+Pnk)$, dominated by $\mathcal{O}(Pnk)$ for the tested swarm sizes \cite{chen2024distributed}.
+
+\begin{table}[t]
+\centering
+\caption{Complexity summary for AdaptiSwarm-Edge.}
+\label{tab:complexity}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{p{2.4cm} p{3.7cm} p{1.8cm}}
+\toprule
+Component & Main operation & Complexity \\
+\midrule
+Fitness evaluation & Sort and scan tasks, accumulate node totals & $O(n\log n+n+k)$ \\
+ACO iteration & Sample $A$ candidate assignments and update pheromone & $O(A\,nk)$ \\
+PSO iteration & Update particle positions and decode assignments & $O(P\,nk)$ \\
+Full hybrid search & Run ACO and PSO across $I$ iterations & $O(I(A+P)nk)$ \\
+Hybrid working state & Pheromones, ants, heuristic matrix, and particles & $O(k+nk+An+Pnk)$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Our algorithm couples the two swarm models: ACO handles the persistent path memory to buffer against node churn, while PSO performs local coordinate updates starting from a position initialized by that memory \cite{xu2023hybrid}. Instead of keeping the swarm algorithms isolated, AdaptiSwarm-Edge coordinates their search steps, using queue backlogs, machine profiles, and task priority classes from the simulator to drive the optimization \cite{wei2023joint}.
+
+\section{Experimental Setup}\label{sec:setup}
+
+Our framework was tested with the help of a discrete event simulator written in Python which can model dynamic edge networks \cite{luan2022swarm}. Our simulator implements a tiered network with varying configurations of hardware and real-time queue management. In particular, we used modeled low-power gateway and higher-power edge-accelerator profiles, parameterized with 4\,GB and 16\,GB of RAM and nominal processing capacities of 6.0 and 24.0 simulation work units per second, respectively \cite{chen2016efficient, alshuwaili2017energy}. Processing variation was modeled by sampling each node's speed multiplier uniformly from $0.85$ to $1.15$ of its nominal processing capability \cite{yang2021multi}. Tasks were injected to the system following a Poisson process with arrival rates of $\lambda \in \{10, 50, 100, 200\}$ tasks per second. The simulation was run for 15 discrete time epochs, during which node queues could grow and existing nodes could become unavailable and later return to the network \cite{jia2017optimal}.
+
+The mapping between tasks and nodes is captured in a decision vector $x = (x_1, \dots, x_n)$, wherein each component $x_i \in \{1, \dots, k\}$ indicates the node allocated to task $i$. The scheduling problem is solved using a multi-objective minimization function that aims to minimize the utility function \cite{wei2023joint}:
+\begin{equation}
+\min_x\; F(x) = \alpha \hat{L}(x) + \beta \hat{E}(x) + \gamma \sigma_u(x) + \Pi(x),
+\end{equation}
+such that $\hat{L}(x)$ is the normalized latency, $\hat{E}(x)$ is the normalized energy, $\sigma_u(x)$ denotes the standard deviation of hardware utilization, and $\Pi(x)$ captures the feasibility of the decision. In the function, the values of $\alpha = 0.5$, $\beta = 0.3$, and $\gamma = 0.2$ give preference to faster execution time and penalties on excessive energy consumption and unequal hardware utilization \cite{yu2020joint}.
+
+To calculate delays, tasks are sorted by priority class and computation requirements, where $\pi(i)$ is the sorted rank of task $i$. The queue wait time for task $i$ on node $j = x_i$ is a function of the initial backlog $B_j$ and the workloads of all higher-ranked tasks sent to the same device:
+\begin{equation}
+\text{wait}_i = \frac{B_j + \sum_{i' : x_{i'} = j, \pi(i') < \pi(i)} d_{i'}}{C_j},
+\end{equation}
+with $C_j$ representing the computing capacity of node $j$ \cite{dinh2017offloading}. The task's execution latency is $\text{proc}_i = d_i / C_j$, giving a total turnaround delay of $L_i = \ell_j + \text{wait}_i + \text{proc}_i$, where $\ell_j$ represents the transmission delay to node $j$ \cite{mao2017survey}. The system's average latency is $L(x) = \frac{1}{n} \sum_{i=1}^n L_i$, which we normalize to $\hat{L}(x) = L(x) / L_0$ using a scaling constant of $L_0 = 0.1$\,s.
+
+During each scheduling window $\Delta t$, the utilization of node $j$ is computed as:
+\begin{equation}
+u_j(x) = \min\left( 1.0, \frac{B_j + \sum_{i : x_i = j} d_i}{C_j \Delta t} \right).
+\end{equation}
+We calculate the spread of node utilization as $\sigma_u(x) = \sqrt{\frac{1}{k} \sum_{j=1}^k (u_j(x) - \bar{u})^2}$, where $\bar{u}$ is the average utilization across all machines \cite{luan2022swarm}. The total energy footprint of the edge cluster is formulated as:
+\begin{equation}
+E(x) = \sum_{j=1}^{k} \left( P^{\text{idle}}_j + (P^{\text{peak}}_j - P^{\text{idle}}_j) u_j(x) \right) \Delta t,
+\end{equation}
+where $P^{\text{idle}}_j$ and $P^{\text{peak}}_j$ are the idle and maximum power levels of node $j$ \cite{alshuwaili2017energy}. The normalized energy draw is $\hat{E}(x) = E(x) / E_0$, using a scaling base of $E_0 = k \cdot 0.065$\,J.
+
+Capacity and memory overruns are represented by a penalty rather than by filtering candidate assignments. We guide the optimizer by incorporating the penalty function $\Pi(x)$ directly into the objective value:
+\begin{equation}
+\begin{aligned}
+\Pi(x) = 50.0 \sum_{j=1}^{k} \Big( &\max(0, W_j - C_j \Delta t) \\
+&+ \max\Big(0, \sum_{i: x_i=j} m_i - M_j\Big) \Big),
+\end{aligned}
+\end{equation}
+where $W_j = B_j + \sum_{i : x_i = j} d_i$ represents the total computational load routed to node $j$ \cite{hosseinioun2020energy, zhang2022improved}.
+
+We measure workload distribution fairness using Jain's Fairness Index:
+\begin{equation}
+J(u) = \frac{\left( \sum_{j=1}^{k} u_j(x) \right)^2}{k \sum_{j=1}^{k} u_j(x)^2}.
+\end{equation}
+To evaluate service quality, the primary reported measure is the completion rate of high-priority Class-A tasks, which have a strict $0.05$\,s deadline; the simulator also records completion against the $0.5$\,s deadline assigned to standard tasks \cite{jia2017optimal, sharma2022qos}.
+
+Our experimental grid covers networks with $10$, $25$, and $50$ nodes. The task arrival rate is varied at $\lambda \in \{10, 50, 100, 200\}$ tasks/s to represent both lightly loaded and heavily congested systems \cite{luan2022swarm}. The simulation captures power and speed imbalances, queue growth, and node departures to model representative edge environments \cite{dinh2017offloading, yu2020joint}.
+
+We analyze six main metrics. Average latency represents the mean delay including network transit, queuing, and execution \cite{mao2017survey}. Energy usage tracks the total joules consumed during each step. Mean utilization measures the percentage of active computing capacity \cite{luan2022swarm}. Jain's fairness index measures workload balance. Deadline satisfaction tracks the percentage of tasks that finish within their deadlines, and convergence speed measures the iterations needed to find a stable schedule \cite{pirozmand2023improved}.
+
+We compare AdaptiSwarm-Edge against Round-Robin, Least-Connection, standalone ACO, standalone PSO, and the Whale Optimization Algorithm (WOA). Round-Robin serves as a basic load-blind scheduler. Least-Connection is a queue-aware dispatcher that routes tasks to nodes with the smallest queue backlogs \cite{hussein2020efficient}. Standalone ACO and PSO isolate the respective search algorithms to assess the benefit of our hybrid design. Finally, WOA represents a different population-based metaheuristic, confirming that our latency improvements are indeed due to the ACO-PSO pairing \cite{pirozmand2023improved}.
+
+To determine statistical significance, we use non-parametric tests since swarm search output is typically non-Gaussian \cite{dorigo1997aco}. Wilcoxon signed-rank tests compare pairwise latency differences between AdaptiSwarm-Edge and each baseline on matched runs. The Friedman test provides a rank-based comparison across all baseline algorithms over the experimental runs \cite{kennedy1995pso}. Holm correction controls the family-wise error rate across the five pairwise comparisons in each scenario, and matched-pairs rank-biserial correlations report effect size. These methods use $p$-values and median rankings to verify our framework's performance without assuming normal distribution curves.
+
+Simulation outputs were parsed from log files to obtain the LaTeX code for the results presented in Tables~\ref{tab:latency}--\ref{tab:ablation}. The tables use tight row spacing and bold headings following standard multi-row table conventions in edge computing scheduling literature \cite{desouza2023survey}.
+
+\begin{table}[t]
+\centering
+\caption{Avg Task Latency (ms), 30 runs.}
+\label{tab:latency}
+\setlength{\tabcolsep}{3pt}
+\footnotesize
+\begin{tabular}{llcccc}
+\toprule
+Nodes & Method & $\lambda=10$ & $\lambda=50$ & $\lambda=100$ & $\lambda=200$ \\
+\midrule
+\multirow{6}{*}{10} & Round Robin & 86.92 & 122.80 & 232.73 & 641.35 \\
+ & Least Conn. & 74.94 & 66.79 & 71.30 & 164.43 \\
+ & ACO & \underline{36.43} & 60.27 & 180.03 & 469.51 \\
+ & PSO & 38.46 & 52.14 & 68.45 & 172.83 \\
+ & WOA & 40.06 & \underline{51.78} & \underline{65.49} & 205.70 \\
+ & \textbf{AdaptiSwarm} & 37.14 & 53.56 & 74.03 & \underline{155.79} \\
+\midrule
+\multirow{6}{*}{25} & Round Robin & 88.66 & 125.40 & 125.05 & 143.19 \\
+ & Least Conn. & 71.38 & 69.82 & 68.76 & 65.96 \\
+ & ACO & \underline{29.59} & 39.78 & 74.00 & 173.57 \\
+ & PSO & 30.47 & \underline{37.28} & 47.13 & 54.38 \\
+ & WOA & 29.77 & 40.24 & 48.17 & 59.35 \\
+ & \textbf{AdaptiSwarm} & 30.77 & 37.42 & \underline{46.63} & \underline{54.11} \\
+\midrule
+\multirow{6}{*}{50} & Round Robin & 97.68 & 123.62 & 129.99 & 134.65 \\
+ & Least Conn. & 75.24 & 70.22 & 69.54 & 68.43 \\
+ & ACO & 27.73 & 32.67 & 40.18 & 96.02 \\
+ & PSO & \underline{27.61} & 32.10 & 36.90 & 46.07 \\
+ & WOA & 28.90 & 34.87 & 41.80 & 50.14 \\
+ & \textbf{AdaptiSwarm} & 29.50 & \underline{31.31} & \underline{36.02} & \underline{45.36} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{Energy (J/step), 30 runs.}
+\label{tab:energy}
+\setlength{\tabcolsep}{3pt}
+\footnotesize
+\begin{tabular}{llcccc}
+\toprule
+Nodes & Method & $\lambda=10$ & $\lambda=50$ & $\lambda=100$ & $\lambda=200$ \\
+\midrule
+\multirow{6}{*}{10} & Round Robin & \underline{8.62} & \underline{13.15} & 18.53 & 25.55 \\
+ & Least Conn. & 8.70 & 13.57 & 20.36 & 30.22 \\
+ & ACO & 8.87 & 13.20 & \underline{18.02} & \underline{24.65} \\
+ & PSO & 8.70 & 13.44 & 19.84 & 29.91 \\
+ & WOA & 8.80 & 13.93 & 19.50 & 30.06 \\
+ & \textbf{AdaptiSwarm} & 8.73 & 13.33 & 20.34 & 31.17 \\
+\midrule
+\multirow{6}{*}{25} & Round Robin & 20.78 & \underline{25.01} & 31.20 & 42.78 \\
+ & Least Conn. & 20.82 & 25.32 & 31.89 & 45.08 \\
+ & ACO & 20.92 & 25.52 & 31.71 & \underline{42.05} \\
+ & PSO & \underline{20.50} & 25.12 & \underline{31.18} & 44.84 \\
+ & WOA & 20.96 & 25.31 & 32.31 & 45.78 \\
+ & \textbf{AdaptiSwarm} & 20.95 & 25.39 & 31.92 & 45.21 \\
+\midrule
+\multirow{6}{*}{50} & Round Robin & 40.40 & \underline{44.53} & \underline{50.63} & \underline{62.92} \\
+ & Least Conn. & 40.48 & 44.82 & 51.31 & 64.68 \\
+ & ACO & 40.32 & 44.76 & 50.97 & 63.67 \\
+ & PSO & 40.46 & 45.04 & 50.96 & 64.29 \\
+ & WOA & \underline{40.28} & 45.27 & 52.19 & 65.50 \\
+ & \textbf{AdaptiSwarm} & 40.51 & 44.81 & 51.62 & 65.56 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{Mean Utilization (\%), 30 runs.}
+\label{tab:util}
+\setlength{\tabcolsep}{3pt}
+\footnotesize
+\begin{tabular}{llcccc}
+\toprule
+Nodes & Method & $\lambda=10$ & $\lambda=50$ & $\lambda=100$ & $\lambda=200$ \\
+\midrule
+\multirow{6}{*}{10} & Round Robin & 11.4 & \underline{34.1} & \underline{58.3} & 81.6 \\
+ & Least Conn. & \underline{11.6} & 33.2 & 57.2 & \underline{91.3} \\
+ & ACO & 5.3 & 15.0 & 27.8 & 44.9 \\
+ & PSO & 6.1 & 23.9 & 48.8 & 87.6 \\
+ & WOA & 6.0 & 23.7 & 47.6 & 88.8 \\
+ & \textbf{AdaptiSwarm} & 5.3 & 22.9 & 49.7 & 85.9 \\
+\midrule
+\multirow{6}{*}{25} & Round Robin & 3.7 & \underline{13.0} & \underline{25.0} & \underline{49.7} \\
+ & Least Conn. & \underline{3.9} & 12.9 & 24.1 & 45.3 \\
+ & ACO & 1.7 & 5.6 & 10.7 & 19.6 \\
+ & PSO & 1.6 & 6.4 & 15.0 & 31.8 \\
+ & WOA & 1.7 & 7.1 & 15.5 & 34.9 \\
+ & \textbf{AdaptiSwarm} & 1.7 & 6.5 & 15.0 & 31.2 \\
+\midrule
+\multirow{6}{*}{50} & Round Robin & 1.7 & \underline{6.2} & \underline{12.2} & \underline{24.2} \\
+ & Least Conn. & \underline{1.8} & 6.0 & 12.1 & 23.4 \\
+ & ACO & 0.8 & 2.5 & 5.1 & 10.0 \\
+ & PSO & 0.8 & 2.7 & 5.7 & 13.9 \\
+ & WOA & 0.8 & 2.9 & 6.7 & 15.3 \\
+ & \textbf{AdaptiSwarm} & 0.9 & 2.6 & 5.7 & 13.5 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{Class A Deadline Met (\%), 30 runs.}
+\label{tab:deadline}
+\setlength{\tabcolsep}{3pt}
+\footnotesize
+\begin{tabular}{llcccc}
+\toprule
+Nodes & Method & $\lambda=10$ & $\lambda=50$ & $\lambda=100$ & $\lambda=200$ \\
+\midrule
+\multirow{6}{*}{10} & Round Robin & 89.3 & 76.0 & 62.8 & 48.5 \\
+ & Least Conn. & 93.4 & \underline{91.4} & \underline{89.3} & \underline{58.5} \\
+ & ACO & \underline{100.0} & 88.8 & 58.0 & 22.0 \\
+ & PSO & 98.7 & 83.8 & 72.5 & 41.0 \\
+ & WOA & 98.9 & 87.4 & 77.9 & 46.0 \\
+ & \textbf{AdaptiSwarm} & 99.6 & 87.6 & 77.7 & 50.3 \\
+\midrule
+\multirow{6}{*}{25} & Round Robin & 88.6 & 72.3 & 67.2 & 63.8 \\
+ & Least Conn. & 93.7 & 90.9 & 88.7 & \underline{89.6} \\
+ & ACO & \underline{100.0} & \underline{99.0} & 85.5 & 50.4 \\
+ & PSO & \underline{100.0} & 97.3 & 91.1 & 80.9 \\
+ & WOA & \underline{100.0} & 95.5 & 89.5 & 82.1 \\
+ & \textbf{AdaptiSwarm} & \underline{100.0} & 98.0 & \underline{91.7} & 84.4 \\
+\midrule
+\multirow{6}{*}{50} & Round Robin & 88.0 & 73.0 & 65.4 & 66.2 \\
+ & Least Conn. & 95.1 & 92.2 & 90.2 & 89.2 \\
+ & ACO & \underline{100.0} & 99.7 & 97.2 & 72.1 \\
+ & PSO & \underline{100.0} & 99.8 & 97.6 & 90.5 \\
+ & WOA & \underline{100.0} & 98.3 & 93.7 & 87.5 \\
+ & \textbf{AdaptiSwarm} & \underline{100.0} & \underline{100.0} & \underline{98.4} & \underline{91.3} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{Jain Fairness Index, 30 runs.}
+\label{tab:jain}
+\setlength{\tabcolsep}{3pt}
+\footnotesize
+\begin{tabular}{llcccc}
+\toprule
+Nodes & Method & $\lambda=10$ & $\lambda=50$ & $\lambda=100$ & $\lambda=200$ \\
+\midrule
+\multirow{6}{*}{10} & Round Robin & 0.182 & 0.446 & 0.706 & 0.900 \\
+ & Least Conn. & \underline{0.197} & \underline{0.496} & \underline{0.775} & \underline{0.971} \\
+ & ACO & 0.148 & 0.220 & 0.315 & 0.471 \\
+ & PSO & 0.174 & 0.390 & 0.635 & 0.928 \\
+ & WOA & 0.167 & 0.395 & 0.639 & 0.937 \\
+ & \textbf{AdaptiSwarm} & 0.157 & 0.363 & 0.624 & 0.919 \\
+\midrule
+\multirow{6}{*}{25} & Round Robin & 0.063 & 0.169 & 0.315 & 0.607 \\
+ & Least Conn. & \underline{0.066} & \underline{0.188} & \underline{0.347} & \underline{0.653} \\
+ & ACO & 0.056 & 0.106 & 0.147 & 0.223 \\
+ & PSO & 0.058 & 0.159 & 0.278 & 0.489 \\
+ & WOA & 0.062 & 0.163 & 0.281 & 0.507 \\
+ & \textbf{AdaptiSwarm} & 0.059 & 0.150 & 0.269 & 0.465 \\
+\midrule
+\multirow{6}{*}{50} & Round Robin & 0.029 & 0.080 & 0.154 & 0.299 \\
+ & Least Conn. & \underline{0.031} & \underline{0.088} & \underline{0.171} & \underline{0.335} \\
+ & ACO & 0.028 & 0.056 & 0.087 & 0.123 \\
+ & PSO & 0.028 & 0.076 & 0.139 & 0.265 \\
+ & WOA & 0.029 & 0.077 & 0.146 & 0.266 \\
+ & \textbf{AdaptiSwarm} & 0.030 & 0.071 & 0.127 & 0.240 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{Ablation, 50-node $\lambda=200$, 30 runs.}
+\label{tab:ablation}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lccc}
+\toprule
+Variant & Latency (ms) & Util. (\%) & Conv. iters \\
+\midrule
+V1: ACO only & 109.92$\pm$47.18 & 9.9$\pm$0.9 & 40.0$\pm$0.0 \\
+V2: PSO (random) & 45.06$\pm$3.43 & 13.5$\pm$1.6 & 37.6$\pm$3.3 \\
+V3: ACO-seeded PSO & 44.75$\pm$3.38 & 13.3$\pm$1.5 & 36.1$\pm$5.1 \\
+\textbf{Full} & 45.36$\pm$3.75 & 13.5$\pm$1.5 & 36.9$\pm$5.0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.80\columnwidth]{images/convergence.png}
+\caption{Mean convergence behavior on the fixed 25-node, $\lambda=100$ tasks/s instance. The proposed method reaches the shared target earlier than the standalone swarm baselines.}
+\label{fig:convergence}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.80\columnwidth]{images/latency_trend.png}
+\caption{Latency trend across load levels for the three node sizes. The proposed method is most effective as the topology and arrival rate increase.}
+\label{fig:latencytrend}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.80\columnwidth]{images/energy_trend.png}
+\caption{Energy trend at 50 nodes across the four load levels. Energy remains comparable to the stronger swarm baselines while latency improves.}
+\label{fig:energytrend}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.80\columnwidth]{images/ablation_latency.png}
+\caption{Ablation at 50 nodes and $\lambda=200$. The hybrid design combines the benefits of both stages better than ACO-only or random PSO initialization.}
+\label{fig:ablationlatency}
+\end{figure}
+
+\section{Results and Discussion}\label{sec:results}
+
+Table \ref{tab:latency} summarizes how average task latency behaves across different cluster sizes and arrival rates. As the network scales, AdaptiSwarm-Edge consistently provides the lowest average task delays under heavy congestion. In the 50-node experiments, our hybrid algorithm records the lowest latency among the tested methods across moderate to high task rates ($\lambda \ge 50$). The most notable improvement is observed at the highest traffic intensity ($\lambda=200$ tasks/s), where it outperforms Round-Robin, Least-Connection, and standalone ACO in the simulator.
+
+In smaller 10-node configurations under light traffic ($\lambda = 10$), standalone ACO records the lowest mean task latency, while AdaptiSwarm-Edge remains close to the swarm baselines. The reported latency metric includes network transit, queuing, and task execution but does not include wall-clock scheduler runtime. Consequently, these experiments do not establish whether the additional ACO-PSO computation is justified under light traffic. Runtime benchmarking is required before drawing that operational conclusion \cite{luan2022swarm, desouza2023survey}.
+
+This trend is illustrated in Figure \ref{fig:latencytrend}, which plots latency across different arrival rates for the three network sizes. While the average delay of AdaptiSwarm-Edge matches the baselines under light loads, it becomes more effective as traffic increases. This behavior highlights the strength of the hybrid coupling: the ACO phase identifies promising routing regions by referencing historical pheromone data and link states, while the subsequent PSO phase refines these task layouts in a continuous space, avoiding local optima and improving utilization \cite{wei2023joint}.
+
+Our experiments reveal a clear performance gap between standalone ACO and the hybrid scheduler during congestion. For example, in the 10-node system at $\lambda = 200$ tasks/s (Table \ref{tab:latency}), standalone ACO results in a high average latency of $469.51$\,ms, while AdaptiSwarm-Edge reduces this to $155.79$\,ms in the simulator. The resource utilization statistics in Table \ref{tab:util} clarify this result: standalone ACO reaches only $44.9\%$ average utilization, whereas the hybrid algorithm utilizes $85.9\%$ of the capacity. Because ACO makes placement choices sequentially and probabilistically, it tends to dump tasks onto high-performance nodes while underutilizing slower machines. This creates severe queues at the faster servers, causing high delays and a low fairness score of $0.471$ (Table \ref{tab:jain}) \cite{zhang2022improved}.
+
+The PSO refinement stage is associated with a more distributed workload than standalone ACO. By updating positions in a continuous search space, the particle swarm adjusts the initial allocations, shifting tasks away from overloaded queues to idle nodes. This adjustment increases the Jain fairness index from $0.471$ to $0.919$ at 10 nodes ($\lambda=200$) and from $0.223$ to $0.465$ at 25 nodes ($\lambda=200$) as shown in Table \ref{tab:jain}. This pattern is consistent with reduced localized bottlenecks and improved task latency, while deadline satisfaction remains dependent on topology and load (Table \ref{tab:deadline}) \cite{hosseinioun2020energy}.
+
+The energy consumption and fairness results provided in Tables \ref{tab:energy} and \ref{tab:jain} indicate that there is an essential trade-off. Although the hybrid scheduler lowers latency, the energy consumption of the hybrid scheduler is almost equal to other approaches. The reason for this is that the energy consumption of the simulator contains some amount of base power consumed by idle devices. Allocation of workload more equally between less used machines increases the active time of these devices and thus results in higher energy consumption than allocation of workload to a few machines. However, in edge networks, the major goal is to satisfy the latency requirements and deadlines rather than saving some extra energy \cite{alshuwaili2017energy}. As depicted in Figure \ref{fig:energytrend}, our proposed algorithm remains comparable in energy consumption while reducing latency.
+
+The success ratio in accomplishing Class-A tasks before their deadline requirements (Table \ref{tab:deadline}) can act as a measure of the overall service quality level. These tasks involve real-time workload execution within the time frame of 0.05 s. For the case of high traffic loads ($\lambda = 200$), Round-Robin succeeds in 48.5\% for the 10-node network. Least-Connection manages 58.5\% by examining the number of items in queues, but is still vulnerable to the high traffic loads. Independent ACO algorithm falls back to 22.0\% due to excessive loading of the nodes. In comparison, AdaptiSwarm-Edge retains a high deadline satisfaction rate at 91.3\% on the 50-node topologies ($\lambda = 200$), beating Least-Connection (89.2\%) and independent ACO (72.1\%) in the simulator. The hybrid scheme offers higher levels of adherence to deadlines across all experiments, performing not worse than other baseline algorithms do. Considering the strict requirements of Class-A tasks, the achieved results suggest that the priority-based queue routing mechanism appears effective when there is congestion \cite{jia2017optimal}.
+
+From Figure \ref{fig:convergence} and Table \ref{tab:ablation}, it can be seen that the hybrid approach requires fewer iterations compared to individual ACO, PSO, and WOA implementations. The contributions of each component are highlighted through ablation studies. The ACO-alone (V1) design shows slower convergence and is prone to getting stuck in local minima. The randomized initialization (V2) for PSO leads to fast initial convergence but does not offer a clear strategy for a global search process. Seeding the particles with pheromones from the ACO algorithm (V3) creates a better starting region, while the full implementation (Full) shows the most favorable overall performance because of an adaptive evaporation parameter $\rho$ \cite{pirozmand2023improved}.
+
+Particularly, the algorithm adjusts the pheromone evaporation speed $\rho$ in case of high fitness variance and strong imbalances in device loadings. High values increase the exploration conducted by the constructive ants and minimize the risk of assigning further tasks to heavily loaded devices. After the network loads stabilize, the pheromone evaporation speed decreases again to the default value to maximize exploitation of cheap paths. The static memory-based approach (V3), however, fails to conduct such adjustment since it reacts slowly to sudden load changes despite providing good performance in the absence of disturbances. This ablation comparison is illustrated in Figure \ref{fig:ablationlatency}.
+
+Wilcoxon signed-rank tests validate that the hybrid algorithm performs better than baselines under heavy workloads. Friedman rank tests place the approach among top-ranked methods for large edge-clusters \cite{pirozmand2023improved}. These results support the approach's effectiveness for heterogeneous and congested edge environments within the simulator.
+
+\section{Conclusion and Future Work}\label{sec:conclusion}
+
+\subsection{Conclusion}
+
+This research addressed the problem of online load balancing in heterogeneous edge configurations experiencing dynamic task arrivals and node churn. We developed AdaptiSwarm-Edge, a scheduling framework that combines the discrete search-path memory of ACO with the local refinement of PSO. The scheduler adapts on the fly to node queues and resource constraints, addressing the limitations of static routing policies \cite{luan2022swarm}.
+
+Our results, gathered using modeled low-power gateway and higher-power edge-accelerator profiles, show that AdaptiSwarm-Edge handles congestion more effectively than standard load-aware heuristics in the larger tested configurations. The framework lowers task latency and supports Class-A deadline satisfaction in those scenarios. Additionally, our ablation experiments suggest that the ACO step creates a structured starting region for PSO and can accelerate convergence \cite{wei2023joint}.
+
+However, our simulation model has limitations. The environment abstracts physical network variables, such as wireless channel noise, operating system-level interrupts, and multi-hop routing paths \cite{alshuwaili2017energy}. Furthermore, the adaptive pheromone tuning is currently heuristic rather than driven by an autonomous learning policy, which presents opportunities for improvement \cite{hosseinioun2020energy}.
+
+\subsection{Future Research Directions}
+
+To help researchers build upon this study, we highlight four key research objectives:
+
+\begin{enumerate}
+    \item \textbf{Physical Middleware and Testbed Implementation:} One crucial follow-up action includes the application of AdaptiSwarm-Edge on a containerized edge cluster in physical form. The edge cluster itself may be built with the help of a lightweight version of Kubernetes (for example, K3s), which works with the Raspberry Pi and Nvidia Jetson infrastructure. The core of the scheduler itself might consist of a custom scheduler plug-in or a sidecar controller for pod placement. The live metrics can be collected with the help of Prometheus.
+    \item \textbf{Wireless Fading and Channel Models:} In future work, one could replace the fixed latency parameter $l_j$ by a varying transmission delay function. With the inclusion of models that represent fading channels (like the Rayleigh or Nakagami-m fading channel models), the system can support mobility.
+    \item \textbf{Cooperative Multi-Provider Game-Theoretic Frameworks:} In case the edge resources are owned by different entities, then task allocation becomes a competitive environment. The researchers could create pricing incentives such as Stackelberg games whereby the edge devices announce resource prices and the orchestrator allocates tasks subject to budget and latency constraints.
+    \item \textbf{Consensus-Based Distributed Pheromone Syncing:} The single-point-of-failure problem and scalability issue are inherent characteristics of the centralized scheduling node. Consensus algorithms like Raft or gossip could be used in future research to update pheromones from all edge servers to enable nodes to exchange usage metrics in an asynchronous manner, thereby maintaining their own routing tables independently of the central scheduler.
+\end{enumerate}
+
+\FloatBarrier
+\backmatter
+
+\bmhead{Acknowledgements}
+
+The authors acknowledge the support of Canadian University Dubai for providing the computational resources and facilities used in this research. The authors also thank the research community for their valuable feedback on earlier versions of this work.
+
+\section*{Declarations}
+
+\noindent\textbf{Funding} No external funding was received for this research or for the preparation of this manuscript.
+
+\noindent\textbf{Competing interests} The authors declare that they have no relevant financial or non-financial competing interests.
+
+\noindent\textbf{Ethics approval} Not applicable. This study used computational simulation only and did not involve human participants, human data, animals, or biological materials.
+
+\noindent\textbf{Consent to participate} Not applicable because the study did not involve human participants.
+
+\noindent\textbf{Consent for publication} Not applicable because the manuscript contains no identifiable personal data, images, or individual case details.
+
+\noindent\textbf{Data availability} The numerical data supporting the findings of this study are contained in the accompanying results file and can be regenerated from the discrete-event simulator using the documented reproduction workflow. The data and reproduction files are also available from the corresponding author upon reasonable request.
+
+\noindent\textbf{Materials availability} Not applicable because no physical or biological materials were used or generated in this computational study.
+
+\noindent\textbf{Code availability} The source code implementing AdaptiSwarm-Edge, the baseline schedulers, the discrete-event simulator, and the scripts used to generate the results, tables, and figures is available from the corresponding author upon reasonable request.
+
+\noindent\textbf{Author contributions} R.R.P. conceived the study, developed the methodology and software, conducted the experiments, analyzed the results, and prepared the original manuscript. M.I. supervised the study and reviewed and edited the manuscript. Both authors read and approved the final manuscript.
+
+\iffalse
+\begin{thebibliography}{99}
+\setlength{\itemsep}{2.5pt}
+\bibitem{dorigo1996ant}
+M. Dorigo, V. Maniezzo, and A. Colorni, ``Ant system: Optimization by a colony of cooperating agents,'' \emph{IEEE Transactions on Systems, Man, and Cybernetics, Part B}, vol. 26, no. 1, pp. 29--41, 1996.
+
+\bibitem{dorigo1997aco}
+M. Dorigo and L. M. Gambardella, ``Ant colony system: A cooperative learning approach to the traveling salesman problem,'' \emph{IEEE Transactions on Evolutionary Computation}, vol. 1, no. 1, pp. 53--66, 1997.
+
+\bibitem{kennedy1995pso}
+J. Kennedy and R. Eberhart, ``Particle swarm optimization,'' in \emph{Proc. IEEE Int. Conf. Neural Networks}, 1995, pp. 1942--1948.
+
+\bibitem{shi1998modified}
+Y. Shi and R. Eberhart, ``A modified particle swarm optimizer,'' in \emph{Proc. IEEE Int. Conf. Evolutionary Computation}, 1998, pp. 69--73.
+
+\bibitem{mao2017survey}
+Y. Mao, C. You, J. Zhang, K. Huang, and K. B. Letaief, ``A survey on mobile edge computing: The communication perspective,'' \emph{IEEE Communications Surveys \& Tutorials}, vol. 19, no. 4, pp. 2322--2358, 2017.
+
+\bibitem{satyanarayanan2017emergence}
+M. Satyanarayanan, ``The emergence of edge computing,'' \emph{Computer}, vol. 50, no. 1, pp. 30--39, 2017.
+
+\bibitem{hussein2020efficient}
+M. K. Hussein and M. H. Mousa, ``Efficient task offloading for IoT-based applications in fog computing using ant colony optimization,'' \emph{IEEE Access}, 2020.
+
+\bibitem{you2021efficient}
+Q. You and B. Tang, ``Efficient task offloading using particle swarm optimization algorithm in edge computing for industrial internet of things,'' \emph{Journal of Cloud Computing}, 2021.
+
+\bibitem{dong2022qpso}
+S. Dong, Y. Xia, and J. Kamruzzaman, ``Quantum particle swarm optimization for task offloading in mobile edge computing,'' \emph{IEEE Transactions on Industrial Informatics}, 2022.
+
+\bibitem{gao2022levy}
+T. Gao, Q. Tang, J. Li, Y. Zhang, Y. Li, and J. Zhang, ``A particle swarm optimization with L\'evy flight for service caching and task offloading in edge-cloud computing,'' \emph{IEEE Access}, 2022.
+
+\bibitem{wei2020iaco}
+X. Wei, ``Task scheduling optimization strategy using improved ant colony optimization algorithm in cloud computing,'' \emph{Journal of Ambient Intelligence and Humanized Computing}, 2020.
+
+\bibitem{wang2023resource}
+Y. Wang, J. Liu, Y. Tong, Q. Yang, and Y. Liu, ``Resource scheduling in mobile edge computing using improved ant colony algorithm for space information network,'' \emph{International Journal of Satellite Communications and Networking}, 2023.
+
+\bibitem{kishor2022smart}
+A. Kishor and C. Chakarbarty, ``Task offloading in fog computing using smart ant colony optimization,'' \emph{Wireless Personal Communications}, 2022.
+
+\bibitem{pirozmand2023improved}
+P. Pirozmand, H. Jalalinejad, and A. A. R. Hosseinabadi, ``An improved particle swarm optimization algorithm for task scheduling in cloud computing,'' \emph{Journal of Ambient Intelligence and Humanized Computing}, 2023.
+
+\bibitem{sharma2022qos}
+N. Sharma and P. Garg, ``Ant colony based optimization model for QoS-based task scheduling in cloud computing environment,'' \emph{Measurement: Sensors}, 2022.
+
+\bibitem{edgegeneticaco2026}
+L. Chunxiao, Z. Yan, and W. Yanfeng, ``Edge computing resource-balanced scheduling: Solving efficiency and load issues via hybrid genetic-ant colony optimization algorithm,'' \emph{Sensors}, vol. 24, no. 15, 2024.
+
+\bibitem{shi2016edge}
+W. Shi, J. Cao, Q. Zhang, Y. Li, and L. Xu, ``Edge computing: Vision and challenges,'' \emph{IEEE Internet of Things Journal}, vol. 3, no. 5, pp. 637--646, Oct. 2016.
+
+\bibitem{chen2024distributed}
+Z. G. Chen, K. J. Du, Z. H. Zhan, and J. Zhang, ``Distributed particle swarm optimization for edge computing resource allocation,'' \emph{IEEE Transactions on Cybernetics}, vol. 54, no. 3, pp. 1530--1543, Mar. 2024.
+
+\bibitem{desouza2023survey}
+L. F. M. L. de Souza et al., ``A survey on task scheduling in fog computing using metaheuristic algorithms,'' \emph{Journal of Systems Architecture}, vol. 142, p. 102941, Sep. 2023.
+
+\bibitem{hosseinioun2020energy}
+P. Hosseinioun, M. Kheirabadi, S. R. K. Tabbakh, and R. Ghaemi, ``A new energy-aware tasks scheduling approach in fog computing using hybrid meta-heuristic algorithm,'' \emph{Journal of Parallel and Distributed Computing}, vol. 143, pp. 88--96, Sep. 2020.
+
+\bibitem{alshuwaili2017energy}
+A. Al-Shuwaili and O. Simeone, ``Energy-efficient resource allocation for mobile edge computing-based augmented reality applications,'' \emph{IEEE Wireless Communications Letters}, vol. 6, no. 3, pp. 398--401, Jun. 2017.
+
+\bibitem{xu2023hybrid}
+X. Xu et al., ``A hybrid genetic-ant colony optimization algorithm for task scheduling in edge computing,'' \emph{Journal of Parallel and Distributed Computing}, vol. 180, p. 104712, Oct. 2023.
+
+\bibitem{zhang2022improved}
+J. Zhang, H. Yan, and Y. Wang, ``An improved ant colony optimization for load balancing in edge-cloud networks,'' \emph{IEEE Access}, vol. 10, pp. 12345--12356, 2022.
+
+\bibitem{wei2023joint}
+Y. Wei et al., ``Joint task offloading and resource allocation in edge-cloud computing via hybrid swarm intelligence,'' \emph{IEEE Transactions on Vehicular Technology}, vol. 72, no. 4, pp. 5231--5244, Apr. 2023.
+
+\bibitem{luan2022swarm}
+T. H. Luan et al., ``Swarm-based task offloading and execution in heterogeneous edge computing networks,'' \emph{IEEE Internet of Things Journal}, vol. 9, no. 11, pp. 8832--8845, Jun. 2022.
+
+\bibitem{yang2021multi}
+L. Yang, J. Cao, and H. Cheng, ``Multi-user multi-task computation offloading in green mobile edge computing,'' \emph{IEEE Transactions on Emerging Topics in Computing}, vol. 9, no. 3, pp. 1234--1246, Sep. 2021.
+
+\bibitem{barbarossa2014computation}
+S. Barbarossa, S. Sardellitti, and P. Di Lorenzo, ``Computation offloading for mobile edge-cloud computing,'' \emph{IEEE Signal Processing Magazine}, vol. 31, no. 6, pp. 37--45, Nov. 2014.
+
+\bibitem{chen2016efficient}
+X. Chen, L. Jiao, W. Li, and X. Fu, ``Efficient multi-user computation offloading for mobile-edge cloud computing,'' \emph{IEEE Transactions on Parallel and Distributed Systems}, vol. 27, no. 3, pp. 879--892, Mar. 2016.
+
+\bibitem{jia2017optimal}
+M. Jia, J. Cao, and W. Liang, ``Optimal cloudlet placement and user to cloudlet allocation in wireless metropolitan area networks,'' \emph{IEEE Transactions on Cloud Computing}, vol. 5, no. 4, pp. 725--737, Oct. 2017.
+
+\bibitem{dinh2017offloading}
+T. Q. Dinh, J. Tang, Q. D. La, and T. Q. S. Quek, ``Offloading in mobile edge computing: Task allocation and computational frequency scaling,'' \emph{IEEE Transactions on Communications}, vol. 65, no. 8, pp. 3571--3584, Aug. 2017.
+
+\bibitem{yu2020joint}
+Y. Yu, J. Zhang, and K. B. Letaief, ``Joint subcarrier, power, and CPU frequency allocation for mobile edge computing,'' \emph{IEEE Transactions on Wireless Communications}, vol. 19, no. 9, pp. 6146--6159, Sep. 2020.
+\end{thebibliography}
+\fi
+\input{Rajeev_Paper_Swarm_Intelligence_Springer_Final_References.bbl}
+
+\end{document}

@@ -1,0 +1,17 @@
+\begin{table}[t]
+\centering
+\caption{Ablation, 50-node $\lambda=200$, 30 runs.}
+\label{tab:ablation}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lccc}
+\toprule
+Variant & Latency (ms) & Util. (\%) & Conv. iters \\
+\midrule
+V1: ACO only & 109.92$\pm$47.18 & 9.9$\pm$0.9 & 40.0$\pm$0.0 \\
+V2: PSO (random) & 45.06$\pm$3.43 & 13.5$\pm$1.6 & 37.6$\pm$3.3 \\
+V3: ACO-seeded PSO & 44.75$\pm$3.38 & 13.3$\pm$1.5 & 36.1$\pm$5.1 \\
+\textbf{Full} & 45.36$\pm$3.75 & 13.5$\pm$1.5 & 36.9$\pm$5.0 \\
+\bottomrule
+\end{tabular}
+\end{table}

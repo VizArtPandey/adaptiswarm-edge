@@ -58,6 +58,33 @@ for m in order:
     al.append(f"{abl_pretty[m]} & {lat[0]:.2f}$\\pm${lat[1]:.2f} & {util[0]:.1f}$\\pm${util[1]:.1f} & {conv[0]:.1f}$\\pm${conv[1]:.1f} \\\\")
 al.append("\\bottomrule"); al.append("\\end{tabular}"); al.append("\\end{table}")
 with open(os.path.join(OUT, "table_ablation.tex"), "w") as f: f.write("\n".join(al))
+
+st = R["statistical_tests"]
+sl = ["\\begin{table*}[t]", "\\centering",
+      "\\caption{Latency tests at $\\lambda=200$ over 30 matched runs. Holm-adjusted $p$-values and rank-biserial correlations compare AdaptiSwarm with PSO and WOA; a negative correlation favors AdaptiSwarm.}",
+      "\\label{tab:statistics}", "\\scriptsize", "\\setlength{\\tabcolsep}{3pt}",
+      "\\begin{tabular*}{\\textwidth}{@{\\extracolsep{\\fill}}cccccccc}",
+      "\\toprule",
+      "Nodes & $\\chi_F^2$ & $p_F$ & Mean rank & $p_{\\mathrm{PSO}}$ & $r_{\\mathrm{PSO}}$ & $p_{\\mathrm{WOA}}$ & $r_{\\mathrm{WOA}}$ \\\\",
+      "\\midrule"]
+for nn in TOPOS:
+    scenario = st[str(nn)]["200"]
+    fr = scenario["friedman"]
+    pso = scenario["wilcoxon"]["PSO"]
+    woa = scenario["wilcoxon"]["WOA"]
+    p_f = f"{fr['p']:.2e}".replace("e-", "{\\times}10^{-").replace("e+", "{\\times}10^{+")
+    if "{\\times}" in p_f:
+        p_f += "}"
+    p_woa = "$<0.001$" if woa["p_holm"] < 0.001 else f"{woa['p_holm']:.3f}"
+    sl.append(
+        f"{nn} & {fr['statistic']:.2f} & ${p_f}$ & "
+        f"{fr['mean_ranks']['AdaptiSwarm']:.2f} & {pso['p_holm']:.3f} & "
+        f"${pso['rank_biserial']:.3f}$ & {p_woa} & ${woa['rank_biserial']:.3f}$ \\\\"
+    )
+sl.extend(["\\bottomrule", "\\end{tabular*}", "\\end{table*}"])
+with open(os.path.join(OUT, "table_statistics.tex"), "w") as f:
+    f.write("\n".join(sl))
+
 def avg_gain(metric, ref, lower_better=True, regimes=None):
     if regimes is None: regimes = [(25,100),(25,200),(50,100),(50,200)]
     gs = []

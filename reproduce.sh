@@ -32,22 +32,23 @@ python3 code/plot_all.py
 echo "Tables and high-resolution plots updated in tables/ and images/ directories."
 echo ""
 
-# 4. Compile Paper
+# 4. Compile the Springer Nature version of the paper
 echo "[Step 4/4] Compiling paper to PDF..."
+PAPER_SOURCE="Rajeev_Paper_Swarm_Intelligence_Springer_Final.tex"
 if command -v tectonic &> /dev/null; then
-    tectonic "Rajeev_Paper_Swarm Intelligence.tex"
+    tectonic "$PAPER_SOURCE"
     echo "Paper compiled successfully using global tectonic."
 elif [ -x "/usr/local/bin/tectonic" ]; then
-    /usr/local/bin/tectonic "Rajeev_Paper_Swarm Intelligence.tex"
+    /usr/local/bin/tectonic "$PAPER_SOURCE"
     echo "Paper compiled successfully using local /usr/local/bin/tectonic."
 elif [ -x "../tectonic" ]; then
-    ../tectonic "Rajeev_Paper_Swarm Intelligence.tex"
+    ../tectonic "$PAPER_SOURCE"
     echo "Paper compiled successfully using local ../tectonic."
 else
-    echo "WARNING: Tectonic was not found. Please install tectonic or compile \"Rajeev_Paper_Swarm Intelligence.tex\" manually."
+    echo "WARNING: Tectonic was not found. Install tectonic or compile \"$PAPER_SOURCE\" manually using the official Springer Nature sn-jnl class."
 fi
 
 echo ""
 echo "===================================================================="
-echo "Replication completed successfully! Updated \"Rajeev_Paper_Swarm Intelligence.pdf\" is ready."
+echo "Replication completed successfully! The Springer Nature manuscript PDF is ready."
 echo "===================================================================="

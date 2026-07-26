@@ -1,0 +1,33 @@
+\begin{table}[t]
+\centering
+\caption{Avg Task Latency (ms), 30 runs.}
+\label{tab:latency}
+\setlength{\tabcolsep}{3pt}
+\footnotesize
+\begin{tabular}{llcccc}
+\toprule
+Nodes & Method & $\lambda{=}10$ & $\lambda{=}50$ & $\lambda{=}100$ & $\lambda{=}200$ \\
+\midrule
+\multirow{6}{*}{10} & Round Robin & 86.92 & 122.80 & 232.73 & 641.35 \\
+ & Least Conn. & 74.94 & 66.79 & 71.30 & 164.43 \\
+ & ACO & \underline{36.43} & 60.27 & 180.03 & 469.51 \\
+ & PSO & 38.46 & 52.14 & 68.45 & 172.83 \\
+ & WOA & 40.06 & \underline{51.78} & \underline{65.49} & 205.70 \\
+ & \textbf{AdaptiSwarm} & 37.14 & 53.56 & 74.03 & \underline{155.79} \\
+\midrule
+\multirow{6}{*}{25} & Round Robin & 88.66 & 125.40 & 125.05 & 143.19 \\
+ & Least Conn. & 71.38 & 69.82 & 68.76 & 65.96 \\
+ & ACO & \underline{29.59} & 39.78 & 74.00 & 173.57 \\
+ & PSO & 30.47 & \underline{37.28} & 47.13 & 54.38 \\
+ & WOA & 29.77 & 40.24 & 48.17 & 59.35 \\
+ & \textbf{AdaptiSwarm} & 30.77 & 37.42 & \underline{46.63} & \underline{54.11} \\
+\midrule
+\multirow{6}{*}{50} & Round Robin & 97.68 & 123.62 & 129.99 & 134.65 \\
+ & Least Conn. & 75.24 & 70.22 & 69.54 & 68.43 \\
+ & ACO & 27.73 & 32.67 & 40.18 & 96.02 \\
+ & PSO & \underline{27.61} & 32.10 & 36.90 & 46.07 \\
+ & WOA & 28.90 & 34.87 & 41.80 & 50.14 \\
+ & \textbf{AdaptiSwarm} & 29.50 & \underline{31.31} & \underline{36.02} & \underline{45.36} \\
+\bottomrule
+\end{tabular}
+\end{table}

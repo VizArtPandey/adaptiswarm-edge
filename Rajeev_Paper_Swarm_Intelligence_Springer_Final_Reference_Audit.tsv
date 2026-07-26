@@ -1,0 +1,31 @@
+key	doi	status	registered_title
+dorigo1996ant	10.1109/3477.484436	verified	Ant system: optimization by a colony of cooperating agents
+dorigo1997aco	10.1109/4235.585892	verified	Ant colony system: a cooperative learning approach to the traveling salesman problem
+kennedy1995pso	10.1109/ICNN.1995.488968	verified	Particle swarm optimization
+shi1998modified	10.1109/ICEC.1998.699146	verified	A modified particle swarm optimizer
+mao2017survey	10.1109/COMST.2017.2745201	verified	A Survey on Mobile Edge Computing: The Communication Perspective
+satyanarayanan2017emergence	10.1109/MC.2017.9	verified	The Emergence of Edge Computing
+hussein2020efficient	10.1109/ACCESS.2020.2975741	verified	Efficient Task Offloading for IoT-Based Applications in Fog Computing Using Ant Colony Optimization
+you2021efficient	10.1186/s13677-021-00256-4	verified	Efficient task offloading using particle swarm optimization algorithm in edge computing for industrial internet of things
+dong2022qpso	10.1109/TII.2022.3225313	verified	Quantum Particle Swarm Optimization for Task Offloading in Mobile Edge Computing
+gao2022levy	10.1109/ACCESS.2022.3192846	title-review	A Particle Swarm Optimization With Lévy Flight for Service Caching and Task Offloading in Edge-Cloud Computing
+wei2020iaco	10.1007/s12652-020-02614-7	verified	Task scheduling optimization strategy using improved ant colony optimization algorithm in cloud computing
+wang2023resource	10.1002/sat.1467	verified	Resource scheduling in mobile edge computing using improved ant colony algorithm for space information network
+kishor2022smart	10.1007/s11277-021-08714-7	verified	Task Offloading in Fog Computing for Using Smart Ant Colony Optimization
+pirozmand2023improved	10.1007/s12652-023-04541-9	verified	An improved particle swarm optimization algorithm for task scheduling in cloud computing
+sharma2022qos	10.1016/j.measen.2022.100531	verified	Ant colony based optimization model for QoS-based task scheduling in cloud computing environment
+shi2016edge	10.1109/JIOT.2016.2579198	verified	Edge Computing: Vision and Challenges
+chen2024distributed	10.1109/TCYB.2019.2933499	verified	Dynamic Group Learning Distributed Particle Swarm Optimization for Large-Scale Optimization and Its Application in Cloud Workflow Scheduling
+desouza2023survey	10.1016/j.swevo.2021.100841	verified	Task Scheduling in Cloud Computing based on Meta-heuristics: Review, Taxonomy, Open Challenges, and Future Trends
+hosseinioun2020energy	10.1016/j.jpdc.2020.04.008	verified	A new energy-aware tasks scheduling approach in fog computing using hybrid meta-heuristic algorithm
+alshuwaili2017energy	10.1109/LWC.2017.2696539	verified	Energy-Efficient Resource Allocation for Mobile Edge Computing-Based Augmented Reality Applications
+xu2023hybrid	10.1007/s44196-025-01095-w	verified	Energy-Efficient Task Scheduling in Cloud Computing with EcoTaskOpt: A Hybrid Ant Colony and Particle Swarm Optimization Approach
+zhang2022improved	10.1186/s13677-023-00402-0	verified	A fine-grained task scheduling mechanism for digital economy services based on intelligent edge and cloud computing
+wei2023joint	10.1109/TSC.2023.3268990	verified	A Hybrid Many-Objective Optimization Algorithm for Task Offloading and Resource Allocation in Multi-Server Mobile Edge Computing Networks
+luan2022swarm	10.1145/3494520	verified	Towards Metaheuristic Scheduling Techniques in Cloud and Fog: An Extensive Taxonomic Review
+yang2021multi	10.1109/TSC.2018.2826544	verified	Multi-User Multi-Task Computation Offloading in Green Mobile Edge Cloud Computing
+barbarossa2014computation	10.1109/MSP.2014.2334709	verified	Communicating While Computing: Distributed mobile cloud computing over 5G heterogeneous networks
+chen2016efficient	10.1109/TNET.2015.2487344	verified	Efficient Multi-User Computation Offloading for Mobile-Edge Cloud Computing
+jia2017optimal	10.1109/TCC.2015.2449834	verified	Optimal Cloudlet Placement and User to Cloudlet Allocation in Wireless Metropolitan Area Networks
+dinh2017offloading	10.1109/TCOMM.2017.2699660	verified	Offloading in Mobile Edge Computing: Task Allocation and Computational Frequency Scaling
+yu2020joint	10.1109/GLOCOM.2016.7841937	verified	Joint Subcarrier and CPU Time Allocation for Mobile Edge Computing

@@ -2,7 +2,7 @@
 import json, time, sys, os
 import numpy as np
 from multiprocessing import Pool, cpu_count, freeze_support
-from scipy.stats import wilcoxon
+from scipy.stats import friedmanchisquare, rankdata, wilcoxon
 import runner, convergence as cv
 
 N_STEPS = 15
@@ -32,6 +32,30 @@ def run_all(nn, lam, names, n_runs):
 def mean_std(v):
     a = np.array(v, dtype=float)
     return [float(a.mean()), float(a.std())]
+
+
+def rank_biserial(x, y):
+    """Matched-pairs rank-biserial effect size for x - y."""
+    d = np.asarray(x, dtype=float) - np.asarray(y, dtype=float)
+    d = d[d != 0]
+    if d.size == 0:
+        return 0.0
+    ranks = rankdata(np.abs(d))
+    denom = float(ranks.sum())
+    return float((ranks[d > 0].sum() - ranks[d < 0].sum()) / denom)
+
+
+def holm_adjust(p_values):
+    """Holm family-wise adjusted p-values in original input order."""
+    p = np.asarray(p_values, dtype=float)
+    order = np.argsort(p)
+    adjusted = np.empty_like(p)
+    running = 0.0
+    m = len(p)
+    for rank, idx in enumerate(order):
+        running = max(running, (m - rank) * p[idx])
+        adjusted[idx] = min(running, 1.0)
+    return adjusted
 
 
 def main():
@@ -70,19 +94,50 @@ def main():
             abl_cv[m].append(cc[m])
 
     W = {}
+    ST = {}
     for nn in TOPOS:
         W[nn] = {}
+        ST[nn] = {}
         for lam in LAMBDAS:
             W[nn][lam] = {}
+            ST[nn][lam] = {"wilcoxon": {}}
             a_lat = np.array(grid[nn][lam]["AdaptiSwarm"]["latency_ms"])
-            for m in BASELINES:
-                if m == "AdaptiSwarm":
-                    continue
+            comparison_methods = [m for m in BASELINES if m != "AdaptiSwarm"]
+            raw_p = []
+            interim = []
+            for m in comparison_methods:
+                baseline_lat = np.array(grid[nn][lam][m]["latency_ms"])
                 try:
-                    _, p = wilcoxon(a_lat, np.array(grid[nn][lam][m]["latency_ms"]))
+                    statistic, p = wilcoxon(a_lat, baseline_lat)
                 except ValueError:
+                    statistic = float("nan")
                     p = float("nan")
                 W[nn][lam][m] = float(p)
+                raw_p.append(p)
+                interim.append((m, statistic, p, rank_biserial(a_lat, baseline_lat)))
+            adjusted_p = holm_adjust(raw_p)
+            for (m, statistic, p, effect), p_holm in zip(interim, adjusted_p):
+                ST[nn][lam]["wilcoxon"][m] = {
+                    "statistic": float(statistic),
+                    "p_raw": float(p),
+                    "p_holm": float(p_holm),
+                    "rank_biserial": float(effect),
+                }
+
+            samples = [np.array(grid[nn][lam][m]["latency_ms"]) for m in BASELINES]
+            friedman_stat, friedman_p = friedmanchisquare(*samples)
+            run_ranks = np.vstack(
+                [rankdata([grid[nn][lam][m]["latency_ms"][i] for m in BASELINES])
+                 for i in range(n_runs)]
+            )
+            ST[nn][lam]["friedman"] = {
+                "statistic": float(friedman_stat),
+                "p": float(friedman_p),
+                "mean_ranks": {
+                    m: float(run_ranks[:, idx].mean())
+                    for idx, m in enumerate(BASELINES)
+                },
+            }
 
     S = {}
     for nn in TOPOS:
@@ -94,6 +149,7 @@ def main():
         config=dict(n_runs=n_runs, n_steps=N_STEPS, iters=ITERS, topos=TOPOS, lambdas=LAMBDAS, baselines=BASELINES),
         summary=S,
         wilcoxon=W,
+        statistical_tests=ST,
         convergence=dict(iters={m: mean_std(conv_iters[m]) for m in conv_methods}, curves=conv_curve_mean),
         ablation=dict(
             episode={m: {k: mean_std(abl_ep[m][k]) for k in abl_ep[m]} for m in abl_ep},

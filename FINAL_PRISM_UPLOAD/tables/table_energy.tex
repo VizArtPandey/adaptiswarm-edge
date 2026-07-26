@@ -1,0 +1,33 @@
+\begin{table}[t]
+\centering
+\caption{Energy (J/step), 30 runs.}
+\label{tab:energy}
+\setlength{\tabcolsep}{3pt}
+\footnotesize
+\begin{tabular}{llcccc}
+\toprule
+Nodes & Method & $\lambda{=}10$ & $\lambda{=}50$ & $\lambda{=}100$ & $\lambda{=}200$ \\
+\midrule
+\multirow{6}{*}{10} & Round Robin & \underline{8.62} & \underline{13.15} & 18.53 & 25.55 \\
+ & Least Conn. & 8.70 & 13.57 & 20.36 & 30.22 \\
+ & ACO & 8.87 & 13.20 & \underline{18.02} & \underline{24.65} \\
+ & PSO & 8.70 & 13.44 & 19.84 & 29.91 \\
+ & WOA & 8.80 & 13.93 & 19.50 & 30.06 \\
+ & \textbf{AdaptiSwarm} & 8.73 & 13.33 & 20.34 & 31.17 \\
+\midrule
+\multirow{6}{*}{25} & Round Robin & 20.78 & \underline{25.01} & 31.20 & 42.78 \\
+ & Least Conn. & 20.82 & 25.32 & 31.89 & 45.08 \\
+ & ACO & 20.92 & 25.52 & 31.71 & \underline{42.05} \\
+ & PSO & \underline{20.50} & 25.12 & \underline{31.18} & 44.84 \\
+ & WOA & 20.96 & 25.31 & 32.31 & 45.78 \\
+ & \textbf{AdaptiSwarm} & 20.95 & 25.39 & 31.92 & 45.21 \\
+\midrule
+\multirow{6}{*}{50} & Round Robin & 40.40 & \underline{44.53} & \underline{50.63} & \underline{62.92} \\
+ & Least Conn. & 40.48 & 44.82 & 51.31 & 64.68 \\
+ & ACO & 40.32 & 44.76 & 50.97 & 63.67 \\
+ & PSO & 40.46 & 45.04 & 50.96 & 64.29 \\
+ & WOA & \underline{40.28} & 45.27 & 52.19 & 65.50 \\
+ & \textbf{AdaptiSwarm} & 40.51 & 44.81 & 51.62 & 65.56 \\
+\bottomrule
+\end{tabular}
+\end{table}

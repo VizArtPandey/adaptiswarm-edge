@@ -1,0 +1,33 @@
+\begin{table}[t]
+\centering
+\caption{Class A Deadline Met (\%), 30 runs.}
+\label{tab:conv}
+\setlength{\tabcolsep}{3pt}
+\footnotesize
+\begin{tabular}{llcccc}
+\toprule
+Nodes & Method & $\lambda{=}10$ & $\lambda{=}50$ & $\lambda{=}100$ & $\lambda{=}200$ \\
+\midrule
+\multirow{6}{*}{10} & Round Robin & 89.3 & 76.0 & 62.8 & 48.5 \\
+ & Least Conn. & 93.4 & \underline{91.4} & \underline{89.3} & \underline{58.5} \\
+ & ACO & \underline{100.0} & 88.8 & 58.0 & 22.0 \\
+ & PSO & 98.7 & 83.8 & 72.5 & 41.0 \\
+ & WOA & 98.9 & 87.4 & 77.9 & 46.0 \\
+ & \textbf{AdaptiSwarm} & 99.6 & 87.6 & 77.7 & 50.3 \\
+\midrule
+\multirow{6}{*}{25} & Round Robin & 88.6 & 72.3 & 67.2 & 63.8 \\
+ & Least Conn. & 93.7 & 90.9 & 88.7 & \underline{89.6} \\
+ & ACO & \underline{100.0} & \underline{99.0} & 85.5 & 50.4 \\
+ & PSO & \underline{100.0} & 97.3 & 91.1 & 80.9 \\
+ & WOA & \underline{100.0} & 95.5 & 89.5 & 82.1 \\
+ & \textbf{AdaptiSwarm} & \underline{100.0} & 98.0 & \underline{91.7} & 84.4 \\
+\midrule
+\multirow{6}{*}{50} & Round Robin & 88.0 & 73.0 & 65.4 & 66.2 \\
+ & Least Conn. & 95.1 & 92.2 & 90.2 & 89.2 \\
+ & ACO & \underline{100.0} & 99.7 & 97.2 & 72.1 \\
+ & PSO & \underline{100.0} & 99.8 & 97.6 & 90.5 \\
+ & WOA & \underline{100.0} & 98.3 & 93.7 & 87.5 \\
+ & \textbf{AdaptiSwarm} & \underline{100.0} & \underline{100.0} & \underline{98.4} & \underline{91.3} \\
+\bottomrule
+\end{tabular}
+\end{table}

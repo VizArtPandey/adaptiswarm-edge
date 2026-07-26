@@ -1,0 +1,33 @@
+\begin{table}[t]
+\centering
+\caption{Jain Fairness Index, 30 runs.}
+\label{tab:jain}
+\setlength{\tabcolsep}{3pt}
+\footnotesize
+\begin{tabular}{llcccc}
+\toprule
+Nodes & Method & $\lambda{=}10$ & $\lambda{=}50$ & $\lambda{=}100$ & $\lambda{=}200$ \\
+\midrule
+\multirow{6}{*}{10} & Round Robin & 0.182 & 0.446 & 0.706 & 0.900 \\
+ & Least Conn. & \underline{0.197} & \underline{0.496} & \underline{0.775} & \underline{0.971} \\
+ & ACO & 0.148 & 0.220 & 0.315 & 0.471 \\
+ & PSO & 0.174 & 0.390 & 0.635 & 0.928 \\
+ & WOA & 0.167 & 0.395 & 0.639 & 0.937 \\
+ & \textbf{AdaptiSwarm} & 0.157 & 0.363 & 0.624 & 0.919 \\
+\midrule
+\multirow{6}{*}{25} & Round Robin & 0.063 & 0.169 & 0.315 & 0.607 \\
+ & Least Conn. & \underline{0.066} & \underline{0.188} & \underline{0.347} & \underline{0.653} \\
+ & ACO & 0.056 & 0.106 & 0.147 & 0.223 \\
+ & PSO & 0.058 & 0.159 & 0.278 & 0.489 \\
+ & WOA & 0.062 & 0.163 & 0.281 & 0.507 \\
+ & \textbf{AdaptiSwarm} & 0.059 & 0.150 & 0.269 & 0.465 \\
+\midrule
+\multirow{6}{*}{50} & Round Robin & 0.029 & 0.080 & 0.154 & 0.299 \\
+ & Least Conn. & \underline{0.031} & \underline{0.088} & \underline{0.171} & \underline{0.335} \\
+ & ACO & 0.028 & 0.056 & 0.087 & 0.123 \\
+ & PSO & 0.028 & 0.076 & 0.139 & 0.265 \\
+ & WOA & 0.029 & 0.077 & 0.146 & 0.266 \\
+ & \textbf{AdaptiSwarm} & 0.030 & 0.071 & 0.127 & 0.240 \\
+\bottomrule
+\end{tabular}
+\end{table}
